@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un message de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine-deep:#0a1b13;
+    --pine:#163826;
+    --gold:#c9a227;
+    --gold-light:#eed48f;
+    --wine:#7a2340;
+    --ivory:#f6f0df;
+    --ink:#2a2013;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{ height:100%; margin:0; }
+
+  body{
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, #27543a 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 100%, #0f2a1c 0%, var(--pine-deep) 60%, #050d09 100%);
+    color:var(--ivory);
+    font-family:'EB Garamond', Georgia, serif;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  h1,h2{ font-family:'Cormorant Garamond', Georgia, serif; font-weight:600; margin:0; }
+
+  /* ---------- lueurs d'ambiance ---------- */
+  .bokeh{
+    position:fixed; border-radius:50%; filter:blur(50px);
+    pointer-events:none; z-index:0;
+  }
+  .bokeh.b1{ width:260px; height:260px; left:-60px; top:8%; background:rgba(201,162,39,0.16); }
+  .bokeh.b2{ width:320px; height:320px; right:-80px; top:40%; background:rgba(122,35,64,0.18); }
+  .bokeh.b3{ width:220px; height:220px; left:20%; bottom:-60px; background:rgba(201,162,39,0.10); }
+
+  /* ---------- ciel étoilé ---------- */
+  #stars{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .twinkle{
+    position:absolute; border-radius:50%; background:var(--ivory);
+    animation-name:twinkle; animation-timing-function:ease-in-out; animation-iteration-count:infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:0.15;} 50%{opacity:0.9;} }
+
+  /* ---------- neige ---------- */
+  #snow{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
+  .flake{
+    position:absolute; top:-10%; color:var(--ivory); opacity:0.85;
+    will-change:transform; animation-name:fall; animation-timing-function:linear; animation-iteration-count:infinite;
+  }
+  @keyframes fall{
+    0%{   transform:translate(0,0) rotate(0deg); }
+    50%{  transform:translate(18px,50vh) rotate(180deg); }
+    100%{ transform:translate(-4px,110vh) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .flake, .twinkle{ animation:none; }
+  }
+
+  main{ position:relative; z-index:2; width:100%; max-width:560px; }
+  button, input{ font-family:inherit; }
+
+  /* ---------- portail / code ---------- */
+  .gate-card{ text-align:center; padding:48px 28px; }
+  .halo{
+    width:76px; height:76px; margin:0 auto 18px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle, rgba(238,212,143,0.25) 0%, transparent 70%);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ transform:scale(1); opacity:0.7; } 50%{ transform:scale(1.12); opacity:1; } }
+  .halo .star{ font-size:28px; color:var(--gold-light); text-shadow:0 0 18px rgba(238,212,143,0.8); }
+
+  .gate-card h1{
+    font-size:clamp(28px,6vw,38px);
+    background:linear-gradient(120deg, var(--gold) 0%, var(--gold-light) 45%, var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .gate-card .hint{ margin:14px 0 26px; color:#d9cdae; font-size:18px; }
+
+  #gate-form{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  #code-input{
+    background:rgba(246,240,223,0.06); border:1px solid var(--gold); color:var(--ivory);
+    border-radius:4px; padding:12px 16px; font-size:18px; text-align:center; letter-spacing:0.08em;
+    width:160px; outline-offset:2px;
+  }
+  #code-input:focus-visible{ outline:2px solid var(--gold-light); }
+  #gate-form button{
+    background:linear-gradient(180deg, var(--gold-light), var(--gold));
+    color:var(--ink); border:none; border-radius:4px; padding:12px 24px; font-size:17px; font-weight:600;
+    cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.25);
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  #gate-form button:hover{ transform:translateY(-1px); box-shadow:0 4px 14px rgba(0,0,0,0.3); }
+  #gate-form button:focus-visible{ outline:2px solid var(--ivory); outline-offset:2px; }
+  .error{ margin-top:16px; color:#e8a6a6; font-size:15px; }
+
+  /* ---------- lettre ---------- */
+  .letter{ animation:reveal 0.9s ease both; }
+  @keyframes reveal{ from{ opacity:0; transform:translateY(14px) scale(0.98); } to{ opacity:1; transform:translateY(0) scale(1); } }
+  @media (prefers-reduced-motion: reduce){ .letter{ animation:none; } }
+
+  .frame{
+    position:relative;
+    background:linear-gradient(180deg, rgba(246,240,223,0.045), rgba(246,240,223,0.012));
+    border:1px solid var(--gold);
+    outline:1px solid rgba(201,162,39,0.5);
+    outline-offset:9px;
+    border-radius:2px;
+    padding:42px 32px;
+    margin:16px;
+    box-shadow:0 0 50px rgba(238,212,143,0.10);
+  }
+  .corner{ position:absolute; width:30px; height:30px; color:var(--gold); }
+  .corner svg{ width:100%; height:100%; display:block; }
+  .corner.tl{ top:-14px; left:-14px; }
+  .corner.tr{ top:-14px; right:-14px; transform:scaleX(-1); }
+  .corner.bl{ bottom:-14px; left:-14px; transform:scaleY(-1); }
+  .corner.br{ bottom:-14px; right:-14px; transform:scale(-1,-1); }
+
+  .letter h2{
+    text-align:center; font-size:clamp(28px,6vw,36px); margin-bottom:10px;
+    background:linear-gradient(120deg, var(--gold) 0%, var(--gold-light) 45%, var(--gold) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .divider{ display:flex; align-items:center; gap:10px; max-width:220px; margin:0 auto 28px; }
+  .divider span.line{ flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .divider span.gem{ color:var(--gold-light); font-size:13px; }
+
+  .letter-body{ max-width:58ch; margin:0 auto; font-size:18px; line-height:1.75; color:var(--ivory); }
+  .letter-body p{ margin:0 0 16px; }
+  .letter-body p.opening::first-letter{
+    font-family:'Cormorant Garamond', Georgia, serif;
+    font-size:3.3em; line-height:0.78; float:left; padding:4px 9px 0 0;
+    color:var(--gold-light); text-shadow:0 0 14px rgba(238,212,143,0.45);
+  }
+  .letter-body .signature{ margin-top:22px; font-style:italic; color:#e4d9ba; }
+  .letter-body blockquote{
+    position:relative;
+    margin:26px 4px; padding:14px 20px 14px 30px;
+    background:radial-gradient(ellipse at left, rgba(201,162,39,0.10), transparent 70%);
+    border-left:2px solid var(--gold);
+    font-style:italic; color:var(--gold-light);
+  }
+  .letter-body blockquote::before{
+    content:'“'; position:absolute; left:4px; top:2px;
+    font-family:Georgia, serif; font-size:40px; color:rgba(201,162,39,0.45); line-height:1;
+  }
+  .letter-body blockquote .ref{ display:block; margin-top:8px; font-style:normal; font-size:15px; color:#c9bb92; }
+
+  .audio-toggle{
+    display:block; margin:28px auto 0; background:transparent; border:1px solid var(--gold);
+    color:var(--gold-light); border-radius:20px; padding:9px 20px; font-size:14px; cursor:pointer;
+    transition:background 0.2s ease;
+  }
+  .audio-toggle:hover{ background:rgba(201,162,39,0.12); }
+  .audio-toggle:focus-visible{ outline:2px solid var(--ivory); outline-offset:2px; }
+
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="bokeh b1"></div>
+<div class="bokeh b2"></div>
+<div class="bokeh b3"></div>
+<div id="stars"></div>
+<div id="snow"></div>
+
+<main>
+  <section id="gate" class="gate-card">
+    <div class="halo"><span class="star">✦</span></div>
+    <h1>Un message vous attend</h1>
+    <p class="hint">Entrez le code secret pour l'ouvrir</p>
+    <form id="gate-form" autocomplete="off">
+      <input id="code-input" type="text" placeholder="Code" aria-label="Code secret" maxlength="20">
+      <button type="submit">Ouvrir</button>
+    </form>
+    <p id="error-msg" class="error" hidden>Ce n'est pas le bon code. Réessayez.</p>
+  </section>
+
+  <section id="letter" class="letter" hidden>
+    <div class="frame">
+      <span class="corner tl"><svg viewBox="0 0 24 24"><path d="M2 20 L2 8 Q2 2 8 2 L20 2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="2" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="2" r="1.8" fill="currentColor"/></svg></span>
+      <span class="corner tr"><svg viewBox="0 0 24 24"><path d="M2 20 L2 8 Q2 2 8 2 L20 2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="2" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="2" r="1.8" fill="currentColor"/></svg></span>
+      <span class="corner bl"><svg viewBox="0 0 24 24"><path d="M2 20 L2 8 Q2 2 8 2 L20 2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="2" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="2" r="1.8" fill="currentColor"/></svg></span>
+      <span class="corner br"><svg viewBox="0 0 24 24"><path d="M2 20 L2 8 Q2 2 8 2 L20 2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="2" cy="20" r="1.8" fill="currentColor"/><circle cx="20" cy="2" r="1.8" fill="currentColor"/></svg></span>
+
+      <h2>Joyeux Noël</h2>
+      <div class="divider"><span class="line"></span><span class="gem">✦</span><span class="line"></span></div>
+
+      <div class="letter-body">
+        <p>cher Pasteur,</p>
+        <p class="opening">En cette merveilleuse célébration de la naissance de notre Seigneur et Sauveur Jésus-Christ, je tiens à vous adresser mes vœux les plus sincères et les plus chaleureux.</p>
+        <p>Je voudrais profiter de cette occasion pour vous exprimer toute ma reconnaissance et ma profonde gratitude. Votre présence, vos enseignements, vos conseils et votre engagement dans l'œuvre de Dieu sont autant de bénédictions qui contribuent à éclairer le chemin de nombreuses personnes. Votre dévouement est un témoignage précieux de foi, de persévérance et d'amour pour le Seigneur.</p>
+        <p>Que cette fête de Noël soit pour vous un moment de paix profonde, de joie véritable et de renouvellement spirituel. Que le Dieu que vous servez avec tant de fidélité renouvelle vos forces, affermisse votre foi et vous accorde une sagesse toujours plus grande pour poursuivre la mission qu'Il vous a confiée.</p>
+        <p>Je prie que le Seigneur vous élève davantage, qu'Il ouvre devant vous des portes que personne ne pourra fermer, qu'Il bénisse abondamment votre famille, votre ministère et tous les projets que vous portez dans votre cœur. Que les saisons de fatigue soient remplacées par des saisons de repos, que vos efforts portent des fruits abondants et que votre vie soit continuellement accompagnée de Sa grâce.</p>
+        <p>Pasteur, ne perdez jamais de vue la valeur de votre engagement. Même lorsque les efforts semblent invisibles aux yeux des hommes, Dieu, Lui, voit chaque sacrifice, chaque prière et chaque semence que vous plantez dans les cœurs.</p>
+        <blockquote>
+          Que le Dieu de toute grâce, qui vous a appelés en Jésus-Christ à sa gloire éternelle, après que vous aurez souffert un peu de temps, vous perfectionne lui-même, vous affermisse, vous fortifie et vous rende inébranlables.
+          <span class="ref">1 Pierre 5:10</span>
+        </blockquote>
+        <p>En ce jour où nous célébrons la venue de Celui qui est la Lumière du monde, que cette même lumière continue de briller sur votre vie et à travers votre ministère.</p>
+        <p>Joyeux Noël, très cher Pasteur ! Que le Seigneur vous comble de Ses bienfaits aujourd'hui et tout au long de la nouvelle année. Que Sa faveur vous précède, que Sa paix vous accompagne et que Sa présence demeure votre plus grande richesse.</p>
+        <p class="signature">Avec tout mon respect, ma reconnaissance et mes vœux les plus sincères</p>
+      </div>
+    </div>
+    <button id="audio-toggle" class="audio-toggle">♪ Couper la musique</button>
+    <audio id="bg-audio" src="melodie.mp3" loop></audio>
+  </section>
+</main>
+
+<script>
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- étoiles ---
+  var starsContainer = document.getElementById('stars');
+  if (!reduceMotion) {
+    for (var s = 0; s < 26; s++) {
+      var t = document.createElement('span');
+      t.className = 'twinkle';
+      var size = 1 + Math.random() * 2;
+      t.style.width = size + 'px';
+      t.style.height = size + 'px';
+      t.style.left = (Math.random() * 100) + 'vw';
+      t.style.top = (Math.random() * 65) + 'vh';
+      t.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+      t.style.animationDelay = (Math.random() * -4) + 's';
+      starsContainer.appendChild(t);
+    }
+  }
+
+  // --- neige ---
+  var snowContainer = document.getElementById('snow');
+  if (!reduceMotion) {
+    for (var i = 0; i < 45; i++) {
+      var flake = document.createElement('span');
+      flake.className = 'flake';
+      flake.textContent = Math.random() > 0.5 ? '❄' : '•';
+      flake.style.left = (Math.random() * 100) + 'vw';
+      flake.style.fontSize = (10 + Math.random() * 18) + 'px';
+      flake.style.animationDuration = (9 + Math.random() * 10) + 's';
+      flake.style.animationDelay = (Math.random() * -18) + 's';
+      flake.style.opacity = 0.4 + Math.random() * 0.5;
+      snowContainer.appendChild(flake);
+    }
+  }
+
+  // --- code secret ---
+  var CODE = 'AJL';
+  var form = document.getElementById('gate-form');
+  var input = document.getElementById('code-input');
+  var errorMsg = document.getElementById('error-msg');
+  var gate = document.getElementById('gate');
+  var letter = document.getElementById('letter');
+  var audio = document.getElementById('bg-audio');
+  var audioToggle = document.getElementById('audio-toggle');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var value = input.value.trim().toUpperCase();
+    if (value === CODE) {
+      gate.hidden = true;
+      letter.hidden = false;
+      errorMsg.hidden = true;
+      audio.play().catch(function () {});
+    } else {
+      errorMsg.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
+
+  audioToggle.addEventListener('click', function () {
+    if (audio.paused) {
+      audio.play();
+      audioToggle.textContent = '♪ Couper la musique';
+    } else {
+      audio.pause();
+      audioToggle.textContent = '♪ Remettre la musique';
+    }
+  });
+</script>
+
+</body>
+</html>
